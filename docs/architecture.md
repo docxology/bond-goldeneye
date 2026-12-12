@@ -48,7 +48,7 @@ import.
 `scenario.py` composes all seven. `ARKANGEL` holds the canonical weapon,
 reservoir, facility, access cascade, orbit geometry, coupling inputs, the
 five-node regional grid and the three downstream stations.
-`load_scenario_config()` overlays `manuscript/config.yaml`. `analyze_arkangel()`
+`load_scenario_config()` overlays `docs/manuscript/config.yaml`. `analyze_arkangel()`
 returns the single deterministic dictionary — sections `emp`, `kill_radius`,
 `orbit`, `coupling`, `grid`, `dam`, `flood`, `hydrograph`, `access` — consumed by
 the mission `execute` stage, the manuscript variables and the figures.

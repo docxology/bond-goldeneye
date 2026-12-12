@@ -96,7 +96,7 @@ manuscript-variable map, and three concept figures
 | Regional grid nodes / lines | 5 / 6 |
 | Downstream inundation stations | 3 |
 
-Scenario defaults live in `manuscript/config.yaml` and
+Scenario defaults live in `docs/manuscript/config.yaml` and
 `src/goldeneye/scenario.py::ARKANGEL`; every manuscript token derives from them.
 
 ## Modules
@@ -112,7 +112,7 @@ Every module under `src/goldeneye/` and what it computes:
 | `grid_resilience.py` | Per-asset survival from the local field, most-reliable source-to-load path (Dijkstra on `−log` survival), edge-disjoint path count (Edmonds-Karp), and the network resilience report. |
 | `dam_security.py` | Defense-in-depth access-control cascade (cumulative detection, expected response time, security score) and breach-flood risk (Froehlich 1995 peak outflow, Ritter 1892 dam break). |
 | `breach_hydrograph.py` | Froehlich (2008) breach width, volume-conserving triangular outflow hydrograph, and the downstream station inundation table. |
-| `scenario.py` | Composition layer: the canonical `ARKANGEL` scenario, `manuscript/config.yaml` overlay, the deterministic `analyze_arkangel()` result, and the canonical input hash. |
+| `scenario.py` | Composition layer: the canonical `ARKANGEL` scenario, `docs/manuscript/config.yaml` overlay, the deterministic `analyze_arkangel()` result, and the canonical input hash. |
 | `manuscript_variables.py` | Hydrates every manuscript `{{TOKEN}}` from config + analysis, and resolves the section tree into `output/manuscript/`. |
 | `mission.py` | The only `bond_api` importer: the frozen `MissionProvider` adapter plus the `GADGETS` registry. |
 | `figures/emp_footprint.py` | Renders the EMP threat envelope and per-class kill radii. |
@@ -144,7 +144,7 @@ src/goldeneye/        pure core (7 concept modules) + scenario composition,
                       manuscript_variables, figures/, mission.py (protocol adapter)
 scripts/              thin orchestrators (brief/recon/plan/execute/debrief/z_generate)
 tests/                zero-mock suite; 90% line+branch floor enforced on src/
-manuscript/           ARKANGEL sections + config.yaml + references.bib
+docs/manuscript/      ARKANGEL sections + config.yaml + references.bib
 docs/                 agent rulebook (read-first protocol, architecture, testing)
 ```
 
@@ -161,8 +161,9 @@ Measured test count and coverage live in `docs/_generated/COUNTS.md` (generated
 from a real run) and are deliberately not quoted in this file, so it cannot go
 stale.
 
-See `AGENTS.md` for the layer contract, `docs/architecture.md` for the
-module-by-module architecture, and `docs/agent_instructions.md` for the
-read-first behavioral rules. The canonical remote is
+See `AGENTS.md` for the layer contract, [`docs/README.md`](docs/README.md) for
+the documentation index, `docs/architecture.md` for the module-by-module
+architecture, and `docs/agent_instructions.md` for the read-first behavioral
+rules. The canonical remote is
 `github.com/docxology/bond-goldeneye`; `STANDALONE.md` records how to install
 and verify this tree outside the suite working tree.

@@ -11,7 +11,7 @@ the Arkangel dam-facility security and breach-flood analysis. It exposes:
 
 * :data:`ARKANGEL`, the deterministic default scenario (including the canonical
   regional power grid and downstream inundation stations);
-* :func:`load_scenario_config`, which overlays ``manuscript/config.yaml``;
+* :func:`load_scenario_config`, which overlays ``docs/manuscript/config.yaml``;
 * :func:`analyze_arkangel`, the deterministic analysis dictionary that feeds
   the mission ``execute`` stage, the manuscript variables, and the figures;
 * :func:`input_hash`, a canonical SHA-256 of the scenario inputs for
@@ -72,7 +72,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 #: Military (MIL-STD-188-125) E1 withstand level used for the coupling margin.
 MILITARY_WITHSTAND_VM = 50000.0
@@ -251,7 +251,7 @@ def input_hash(scenario: ArkangelScenario = ARKANGEL) -> str:
 
 
 def _scenario_from_config(data: dict[str, Any], base: ArkangelScenario = ARKANGEL) -> ArkangelScenario:
-    """Build a scenario from a ``manuscript/config.yaml`` ``scenario`` block."""
+    """Build a scenario from a ``docs/manuscript/config.yaml`` ``scenario`` block."""
     block = data.get("scenario", {})
     if not isinstance(block, dict):
         raise ValueError("manuscript config 'scenario' section must be a mapping")
@@ -323,7 +323,7 @@ def _scenario_from_config(data: dict[str, Any], base: ArkangelScenario = ARKANGE
 
 
 def load_scenario_config(config_path: str | Path | None = None) -> ArkangelScenario:
-    """Load the scenario from ``manuscript/config.yaml`` (or an explicit path).
+    """Load the scenario from ``docs/manuscript/config.yaml`` (or an explicit path).
 
     Values absent from the file fall back to :data:`ARKANGEL` defaults.
     """

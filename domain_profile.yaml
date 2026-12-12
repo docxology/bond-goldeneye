@@ -14,7 +14,7 @@ review_gates:
 
 source_policy:
   - "closed-form, published physics (Glasstone & Dolan 1977; IEC 61000-2-9; MIL-STD-188-125; Froehlich 1995; Ritter 1892)"
-  - "scenario parameters declared in manuscript/config.yaml; no untracked random reliance"
+  - "scenario parameters declared in docs/manuscript/config.yaml; no untracked random reliance"
   - "deterministic: fixed seed 0, no wall-clock in persisted analysis artifacts"
 
 artifact_expectations:

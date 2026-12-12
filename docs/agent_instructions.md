@@ -28,9 +28,9 @@ suggestions. Read this file before modifying any project file.
    `rg -n "unittest[.]mock|Magic[M]ock|@pat[ch]|create_auto[s]pec" tests/ || echo Clean`.
 
 5. **Deterministic.** Fixed scenario parameters (declared in
-   `manuscript/config.yaml`), a fixed seed of 0, no untracked RNG, and no
+   `docs/manuscript/config.yaml`), a fixed seed of 0, no untracked RNG, and no
    wall-clock value in any artifact covered by the byte-identity claim in
-   `manuscript/06_reproducibility.md` (the outcome JSON, the token map, the
+   `docs/manuscript/06_reproducibility.md` (the outcome JSON, the token map, the
    resolved sections, the figures). Never call `datetime.now`, `utcnow`, or
    `time.time` in `manuscript_variables.py` or anything it reaches — a
    generation timestamp makes every regeneration differ, which is exactly the

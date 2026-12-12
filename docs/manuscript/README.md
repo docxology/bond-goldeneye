@@ -1,0 +1,35 @@
+# Manuscript — ARKANGEL (GoldenEye, 1995)
+
+Technical manuscript for the GoldenEye: ARKANGEL BOND film package. The
+numbered sections are rendered with token substitution by
+`scripts/z_generate_manuscript_variables.py` into `output/manuscript/`.
+
+## Sections
+
+| File | Contents |
+|---|---|
+| `00_abstract.md` | Abstract |
+| `01_introduction.md` | Introduction |
+| `02_methodology.md` | Methodology |
+| `03_results.md` | Results |
+| `04_conclusion.md` | Conclusion |
+| `05_experimental_setup.md` | Experimental setup |
+| `06_reproducibility.md` | Reproducibility |
+| `07_scope_and_related_work.md` | Scope and related work |
+| `99_references.md` | References |
+
+## Sidecars
+
+`config.yaml` holds the paper identity and scenario parameters; `SYNTAX.md`
+documents token and figure syntax; `references.bib` holds the bibliography for
+the EMP and dam-break citations. `config.yaml.example` is a reference copy of
+the configurable surface, `layer_contract.yaml` declares the layer contract,
+and `preamble.md` carries the LaTeX preamble.
+
+## Generated output and fixture roles
+
+`output/manuscript/` (when present) is the generated render target: the
+token-hydrated copies written by `scripts/z_generate_manuscript_variables.py`.
+It is git-ignored, regenerable output and never a source copy — edit the
+sections here, not there. This repository carries no `_template_resources/` or
+other fixture manuscript tree.

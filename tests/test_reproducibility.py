@@ -147,7 +147,7 @@ class TestNoWallClockInCoveredArtifacts:
 
     def test_manuscript_date_token_comes_from_committed_config(self) -> None:
         variables = generate_variables()
-        config_text = (PROJECT_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        config_text = (PROJECT_ROOT / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
         assert variables["GE_MANUSCRIPT_DATE"], "GE_MANUSCRIPT_DATE must not be empty"
         assert variables["GE_MANUSCRIPT_DATE"] in config_text
 

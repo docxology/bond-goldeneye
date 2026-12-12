@@ -32,6 +32,14 @@ layer into the pure core, hand-authoring a metric in the manuscript instead of
 adding a token, and altering the frozen MissionProvider shape.
 `agent_instructions.md` covers all three.
 
+## Manuscript
+
+The manuscript source lives in [`manuscript/`](manuscript/README.md) — the
+ARKANGEL technical report with its `config.yaml` and `references.bib`. Its
+editing rules are in [`manuscript/AGENTS.md`](manuscript/AGENTS.md), and
+[`MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) records the
+publication boundary.
+
 ## Verification
 
 ```bash

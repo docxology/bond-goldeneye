@@ -1,7 +1,7 @@
 """Manuscript variable hydration for GoldenEye: ARKANGEL.
 
-Every ``{{TOKEN}}`` in ``manuscript/*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 deterministic ARKANGEL scenario analysis (:func:`goldeneye.scenario.analyze_arkangel`).
 Metrics are never hand-authored in prose: they flow through this module so the
 manuscript cannot drift from the code.
@@ -36,7 +36,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
@@ -58,7 +58,7 @@ def _latex_scientific(value: float, ndigits: int = 6) -> str:
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -94,7 +94,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the manuscript.
 
     No token reads the wall clock. Every value derives from committed sources
-    (``manuscript/config.yaml``, module constants, the closed-form analysis) or
+    (``docs/manuscript/config.yaml``, module constants, the closed-form analysis) or
     from the interpreter environment, so regenerating the manuscript twice in
     one environment writes byte-identical artifacts. The dated token
     ``GE_MANUSCRIPT_DATE`` is the manuscript revision date declared in the
@@ -102,7 +102,7 @@ def generate_variables(
     ``tests/test_reproducibility.py``.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), refuse to return a map in which
             any numeric token is NaN or infinite (the strict-mode check that
             keeps metrics real). Set False for draft renders.
@@ -141,7 +141,7 @@ def generate_variables(
         "GE_TITLE": str(paper.get("title", "")),
         "GE_SUBTITLE": str(paper.get("subtitle", "")),
         "GE_VERSION": str(paper.get("version", "")),
-        # Committed revision date from manuscript/config.yaml — NOT a wall
+        # Committed revision date from docs/manuscript/config.yaml — NOT a wall
         # clock. Rendering a generation timestamp here would make every
         # regeneration differ; see tests/test_reproducibility.py.
         "GE_MANUSCRIPT_DATE": str(paper.get("date", "")),
@@ -293,7 +293,7 @@ def resolve_manuscript_tree(
 
     Returns the output directory and the sorted list of resolved file names.
     """
-    manuscript = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+    manuscript = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs" / "manuscript"
     output = Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
     resolved: list[str] = []
     for source in sorted(manuscript.glob("[0-9][0-9]_*.md")):
