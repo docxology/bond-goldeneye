@@ -33,3 +33,14 @@ token-hydrated copies written by `scripts/z_generate_manuscript_variables.py`.
 It is git-ignored, regenerable output and never a source copy — edit the
 sections here, not there. This repository carries no `_template_resources/` or
 other fixture manuscript tree.
+
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
+
+```bash
+uv run python scripts/z_generate_manuscript_variables.py
+```
+
+Writes `output/data/manuscript_variables.json` and the token-resolved sections
+to `output/manuscript/`. Build the PDF from `output/manuscript/` with Pandoc.
