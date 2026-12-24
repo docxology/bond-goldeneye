@@ -8,15 +8,13 @@ regional grid resilience, dam access control, breach hydrograph), composed by
 `scenario.py` and exposed to the suite through the frozen
 `bond_api.MissionProvider` adapter in `src/goldeneye/mission.py`.
 
-**Verified state, measured 2026-08-05:** `uv run pytest tests/
---cov=src --cov-fail-under=90` → **335 passed, 0 failed, 0 skipped, 99.65%
-line+branch coverage** of `src/` (2 statements, 3 branches uncovered). `ruff
-check`, `ruff format --check` (47 files), and `mypy src/ scripts/` (23 files)
-are all clean; the zero-mock and lineage greps return nothing. All ten findings
-in `output/verify/goldeneye.json` were re-checked against the tree this session
-and are fixed at source — the open work below is what remains after them.
-
-Live counts live in `docs/_generated/COUNTS.md`; do not retype them elsewhere.
+**Verified state:** live counts live in `docs/_generated/COUNTS.md`; do not
+retype them elsewhere. `uv run pytest tests/ --cov=src --cov-fail-under=90`
+passes at the enforced floor, and `ruff check`, `ruff format --check` and
+`mypy src/ scripts/` are all clean; the zero-mock and lineage greps return
+nothing. All ten findings in `output/verify/goldeneye.json` were re-checked
+against the tree and are fixed at source — the open work below is what remains
+after them.
 
 **Closed 2026-08-05 — the reproducibility claim was false.**
 `manuscript_variables.py` built a `GENERATION_TIMESTAMP` token from
@@ -37,11 +35,11 @@ compares bytes — proven able to fail by temporarily reintroducing the clock.
 ## Round-2 improvement (2026-08-06)
 
 Hostile self-review against the live tree. Baseline was the 2026-08-05 state: **335
-passed / 0 failed / 0 skipped, 99.65% line+branch**, `ruff check`/`ruff format`
-(47 files)/`mypy` (23 source files) clean, zero-mock and lineage greps clean. After this
+passed / 0 failed / 0 skipped, 99.65% line+branch**, `ruff check`/`ruff format`/
+`mypy` clean, zero-mock and lineage greps clean. After this
 round: **344 passed / 0 failed / 0 skipped, 99.65%** (1139 stmts / 2 miss / 3 brpart;
-`manuscript_variables` gained statements), `ruff format --check` clean (48 files), `mypy
-src/ scripts/` clean (23 files), zero-mock clean. The three coverage residuals are
+`manuscript_variables` gained statements), `ruff format --check` clean, `mypy
+src/ scripts/` clean, zero-mock clean. The three coverage residuals are
 unchanged and each is now explicitly accounted for in `docs/architecture.md` (D1) and
 `docs/_generated/COUNTS.md` (C2).
 

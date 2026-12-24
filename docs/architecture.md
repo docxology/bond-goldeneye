@@ -64,11 +64,11 @@ module-level `GADGETS` name must not change.
 
 | Surface | Contract | Implementation here |
 | --- | --- | --- |
-| `MissionProvider` (class name; `film = "goldeneye"`) | Discovered by `bond_api.discovery.load_provider("goldeneye")`, which imports `goldeneye.mission` and instantiates the module-level class. | Declared at module top level. |
+| `MissionProvider` (class name; `film = "goldeneye"`) | Discovered by `bond_api.discovery.load_provider("goldeneye")`, which imports `goldeneye.mission` and instantiates the module-level class. | Declared at module top level. `__init__` binds `self.scenario` to the passed scenario or, by default, `load_scenario_config()` from `docs/manuscript/config.yaml` (package-data copy when installed). |
 | `brief() -> MissionBrief` | Declare objectives, assets, constraints. | Five objectives (EMP + platform, kill radii, coupling, grid, dam + hydrograph); assets carry the scenario name and the envelope constants; constraints declare determinism, the conservative envelope, and the frozen protocol. |
-| `recon(ReconRequest) -> ReconReport` | Survey the request against the scenario. | Five `Finding`s — goal echo, weapon, platform, infrastructure, method. Reads `ARKANGEL` only; performs no computation. |
+| `recon(ReconRequest) -> ReconReport` | Survey the request against the scenario. | Five `Finding`s — goal echo, weapon, platform, infrastructure, method. Reads `self.scenario`; performs no computation. |
 | `plan(MissionBrief) -> MissionPlan` | Ordered deterministic steps. | Nine `Step`s: `emp`, `kill_radius`, `orbit`, `coupling`, `grid`, `dam_security`, `flood_risk`, `hydrograph`, `synthesize`. |
-| `execute(MissionPlan) -> MissionOutcome` | Run the analysis, carry provenance. | Calls `analyze_arkangel(ARKANGEL)`, appends `steps_completed` and `outputs`, attaches `Provenance(package_version, seed=0, input_hash, wall_time_s=0.0)`. The zero wall time is deliberate — a real duration would make the artifact non-reproducible. |
+| `execute(MissionPlan) -> MissionOutcome` | Run the analysis, carry provenance. | Calls `analyze_arkangel(self.scenario)`, appends `steps_completed` and `outputs`, attaches `Provenance(package_version, seed=0, input_hash, wall_time_s=0.0)`. The zero wall time is deliberate — a real duration would make the artifact non-reproducible. |
 | `debrief(MissionOutcome) -> Debrief` | Human-readable lessons. | Six lessons derived from the outcome's `access`, `grid`, `coupling`, `hydrograph` and `dam` sections. |
 | `GADGETS` (module-level `GadgetRegistry`) | Q-branch lookup keyed by slug. | Twenty callables registered under `goldeneye` at import time, spanning all seven core modules. |
 

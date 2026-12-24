@@ -162,6 +162,48 @@ class TestResolveTree:
         )
         assert files == ["00_abstract.md"]
 
+    def test_figure_links_are_rewritten_relative_to_render_root(self, tmp_path: Path) -> None:
+        manuscript = tmp_path / "manuscript"
+        manuscript.mkdir()
+        (manuscript / "03_results.md").write_text(
+            "![EMP footprint](output/figures/emp_footprint.png){width=100%}\n", encoding="utf-8"
+        )
+        figures = tmp_path / "figures"
+        figures.mkdir()
+        (figures / "emp_footprint.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        output = tmp_path / "manuscript_out"
+        resolve_manuscript_tree({"A": "1"}, manuscript_dir=manuscript, output_dir=output)
+        text = (output / "03_results.md").read_text(encoding="utf-8")
+        assert "](../figures/emp_footprint.png)" in text
+        assert "output/figures" not in text
+
+    def test_missing_figure_link_fails_strict_mode(self, tmp_path: Path) -> None:
+        manuscript = tmp_path / "manuscript"
+        manuscript.mkdir()
+        (manuscript / "03_results.md").write_text(
+            "![EMP footprint](output/figures/emp_footprint.png)\n", encoding="utf-8"
+        )
+        with pytest.raises(ValueError, match="unresolved figure link"):
+            resolve_manuscript_tree({"A": "1"}, manuscript_dir=manuscript, output_dir=tmp_path / "out")
+
+    def test_lenient_mode_skips_missing_figure_check(self, tmp_path: Path) -> None:
+        manuscript = tmp_path / "manuscript"
+        manuscript.mkdir()
+        (manuscript / "03_results.md").write_text(
+            "![EMP footprint](output/figures/emp_footprint.png)\n", encoding="utf-8"
+        )
+        _, files = resolve_manuscript_tree(
+            {"A": "1"}, manuscript_dir=manuscript, output_dir=tmp_path / "out", strict=False
+        )
+        assert files == ["03_results.md"]
+
+    def test_remote_figure_link_is_not_required_on_disk(self, tmp_path: Path) -> None:
+        manuscript = tmp_path / "manuscript"
+        manuscript.mkdir()
+        (manuscript / "03_results.md").write_text("![Remote](https://example.com/fig.png)\n", encoding="utf-8")
+        _, files = resolve_manuscript_tree({"A": "1"}, manuscript_dir=manuscript, output_dir=tmp_path / "out")
+        assert files == ["03_results.md"]
+
 
 class TestStrictModeGate:
     """The strict-mode gate must be falsifiable, not green by construction.

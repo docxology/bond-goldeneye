@@ -99,11 +99,34 @@ class TestKillRadius:
         cls = lookup_class("commercial")
         assert kill_radius_km(WEAPON, cls) == kill_radius_km(WEAPON, "commercial")
 
-    def test_uncapped_radius_grows(self) -> None:
-        # Without a horizon cap the radius is larger than the capped one.
-        capped = kill_radius_km(WEAPON, "unprotected", horizon_cap=True)
-        uncapped = kill_radius_km(WEAPON, "unprotected", horizon_cap=False)
-        assert uncapped >= capped
+    def test_radius_never_exceeds_horizon(self) -> None:
+        from goldeneye.emp_model import ground_range_to_horizon_km
+
+        horizon = ground_range_to_horizon_km(WEAPON.burst_altitude_km)
+        for name in CLASS_INDEX:
+            assert kill_radius_km(WEAPON, name) <= horizon
+
+    def test_saturates_at_horizon_when_edge_field_clears_threshold(self) -> None:
+        from goldeneye.emp_model import ground_range_to_horizon_km
+
+        horizon = ground_range_to_horizon_km(WEAPON.burst_altitude_km)
+        assert kill_radius_km(WEAPON, "unprotected") == horizon
+
+    def test_interior_radius_matches_envelope_root(self) -> None:
+        # Military threshold is above the field at the horizon but below nadir,
+        # so the bisection must find an interior root of the envelope.
+        from goldeneye.emp_model import ground_range_to_horizon_km
+
+        horizon = ground_range_to_horizon_km(WEAPON.burst_altitude_km)
+        radius = kill_radius_km(WEAPON, "military")
+        assert 0.0 < radius < horizon
+        assert peak_e_field_vm(radius, WEAPON.burst_altitude_km, WEAPON.yield_kt) == pytest.approx(50000.0, rel=1e-6)
+
+    def test_horizon_cap_flag_removed(self) -> None:
+        # The envelope is zero beyond line of sight, so an "uncapped" mode is
+        # not physically meaningful. The inert flag was removed.
+        with pytest.raises(TypeError):
+            kill_radius_km(WEAPON, "unprotected", horizon_cap=False)  # type: ignore[call-arg]
 
     def test_radius_is_deterministic(self) -> None:
         assert kill_radius_km(WEAPON, "commercial") == kill_radius_km(WEAPON, "commercial")

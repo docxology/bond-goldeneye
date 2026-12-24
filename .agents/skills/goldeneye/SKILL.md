@@ -47,7 +47,8 @@ uv run python scripts/z_generate_manuscript_variables.py  # tokens + figures
 
 ## Pitfalls
 
-- Pure core (`emp_model`, `kill_radius`, `dam_security`, `scenario`) must NOT
+- Pure core (`emp_model`, `orbital_mechanics`, `kill_radius`, `coupling`,
+  `grid_resilience`, `dam_security`, `breach_hydrograph`, `scenario`) must NOT
   import `bond_api`/`bond_utilities`. Only `mission.py` imports `bond_api`.
   Verified by an in-process subprocess test.
 - `{{TOKEN}}` cross-ref scan covers `manuscript/[0-9][0-9]_*.md` only — keep

@@ -46,13 +46,13 @@ PYTHONPATH=src:vendor/bond-api/src:vendor/bond-utilities/src \
 tests exercise the core in a spawned interpreter, the way an editable install
 of `goldeneye` would expose it inside the suite.
 
-`pyproject.toml` carries the `pytest`, `coverage` and `mypy` settings, so those
-gates behave identically here and in the suite. `ruff` does not: the package
-deliberately inherits `[tool.ruff]` from the suite root, so standalone defaults
-disagree with the committed formatting (`ruff format --check --line-length 120`
-reproduces the suite's clean 48-file result) and newer ruff versions also enable
-rule families this code does not target. Run the full ruff gate through the
-suite's `uv run`.
+`pyproject.toml` carries the `pytest`, `coverage`, `mypy` and `ruff` settings, so
+all gates behave identically here and in the suite. `[tool.ruff]` declares the
+120-column house rule explicitly, so a standalone run measures the same
+configuration as the suite: `ruff check src/ scripts/ tests/` and
+`ruff format --check src/ scripts/ tests/` pass clean (49 files;
+`scripts/vendor.py` is excluded from formatting because its bytes are sealed by
+the vendor manifests' `checker_sha256`).
 
 See `README.md` for the full quick start and `TODO.md` for the build record and
 declared integration points. This package is one of many films implementing the

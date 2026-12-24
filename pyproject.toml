@@ -96,6 +96,11 @@ ignore_missing_imports = true
 # Explicit src-layout discovery so the editable install exposes src/goldeneye.
 where = ["src"]
 
+[tool.setuptools.package-data]
+# Ship the canonical scenario config so an installed wheel can construct
+# MissionProvider/load_scenario_config without a repository checkout.
+goldeneye = ["data/*.yaml"]
+
 [tool.ruff]
 # The suite house rule is 120 columns; state it explicitly so local runs and CI
 # measure the same configuration.

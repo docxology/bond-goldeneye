@@ -135,15 +135,17 @@ def kill_area_fraction(radius_km: float, burst_altitude_km: float) -> float:
 def kill_radius_km(
     weapon: EmpWeapon,
     vulnerability_class: VulnerabilityClass | str,
-    *,
-    horizon_cap: bool = True,
 ) -> float:
     """Kill radius (km): ground range within which E1 meets/exceeds the class
     damage threshold.
 
     Deterministic bisection over the monotone-decreasing field envelope.
     Returns ``0.0`` when the nadir field never reaches the threshold, and the
-    horizon range when the footprint is saturated (``horizon_cap=True``).
+    horizon range when the footprint is saturated.
+
+    The envelope is zero beyond line of sight
+    (:func:`goldeneye.emp_model.peak_e_field_vm` returns ``0.0`` there), so the
+    kill radius can never exceed the geometric horizon.
     """
     cls = (
         vulnerability_class
@@ -155,23 +157,10 @@ def kill_radius_km(
         return 0.0
 
     horizon = ground_range_to_horizon_km(weapon.burst_altitude_km)
-    if horizon_cap and peak_e_field_vm(horizon, weapon.burst_altitude_km, weapon.yield_kt) >= threshold:
+    if peak_e_field_vm(horizon, weapon.burst_altitude_km, weapon.yield_kt) >= threshold:
         return horizon
 
-    # Upper bound: at least the horizon (or, uncapped, a large multiple of the
-    # analytic point-source radius where the field drops to the threshold).
-    if horizon_cap:
-        r_hi = horizon
-    else:
-        # E ~ E0*(h/r)^2 far out; threshold reached near r ~ h*sqrt(E0/T).
-        r_hi = (
-            weapon.burst_altitude_km
-            * math.sqrt(max(peak_e_field_at_nadir_vm(weapon.burst_altitude_km, weapon.yield_kt) / threshold, 1.0))
-            * 1.5
-        )
-        r_hi = max(r_hi, 1.0)
-
-    lo, hi = 0.0, r_hi
+    lo, hi = 0.0, horizon
     for _ in range(_BISECTION_ITERATIONS):
         mid = 0.5 * (lo + hi)
         if peak_e_field_vm(mid, weapon.burst_altitude_km, weapon.yield_kt) >= threshold:

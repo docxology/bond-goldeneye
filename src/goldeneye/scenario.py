@@ -63,6 +63,8 @@ from goldeneye.orbital_mechanics import (
 
 __all__ = [
     "ARKANGEL",
+    "BUNDLED_CONFIG_PATH",
+    "REPO_CONFIG_PATH",
     "ArkangelScenario",
     "CouplingParams",
     "analyze_arkangel",
@@ -72,7 +74,13 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
+#: Canonical config in a repository checkout (the editable source of truth).
+REPO_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
+#: Package-data copy shipped inside the distribution so an installed wheel can
+#: construct the scenario and ``MissionProvider`` without the checkout.
+BUNDLED_CONFIG_PATH = Path(__file__).resolve().parent / "data" / "config.yaml"
+#: Default config path: the checkout copy when present, else the bundled copy.
+DEFAULT_CONFIG_PATH = REPO_CONFIG_PATH if REPO_CONFIG_PATH.is_file() else BUNDLED_CONFIG_PATH
 
 #: Military (MIL-STD-188-125) E1 withstand level used for the coupling margin.
 MILITARY_WITHSTAND_VM = 50000.0
@@ -325,7 +333,9 @@ def _scenario_from_config(data: dict[str, Any], base: ArkangelScenario = ARKANGE
 def load_scenario_config(config_path: str | Path | None = None) -> ArkangelScenario:
     """Load the scenario from ``docs/manuscript/config.yaml`` (or an explicit path).
 
-    Values absent from the file fall back to :data:`ARKANGEL` defaults.
+    With no path, the repository checkout config is used when present, else the
+    package-data copy bundled in the distribution. Values absent from the file
+    fall back to :data:`ARKANGEL` defaults.
     """
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
