@@ -5,8 +5,12 @@
 layers:
   pure_domain:
     - emp_model
+    - orbital_mechanics
     - kill_radius
+    - coupling
+    - grid_resilience
     - dam_security
+    - breach_hydrograph
     - scenario
   protocol_adapter:
     - mission

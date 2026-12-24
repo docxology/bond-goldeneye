@@ -23,6 +23,7 @@ computation, never mocks.
 | `test_figures.py` | in-process concept-figure rendering (3 figures) |
 | `test_scripts_smoke.py` | subprocess CLI smoke + artifact assertions |
 | `test_reproducibility.py` | two-run byte-identity of the covered regeneration set; wall-clock ban in the token generator |
+| `test_vendor_provenance.py` | vendored copies match their recorded provenance |
 
 ## Contract
 

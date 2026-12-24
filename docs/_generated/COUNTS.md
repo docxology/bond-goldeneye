@@ -9,9 +9,9 @@
 
 | Metric | Value |
 | --- | --- |
-| Tests passed | 349 |
+| Tests passed | 361 |
 | Tests failed / skipped | 0 / 0 |
-| Line + branch coverage (src/) | 99.65% |
+| Line + branch coverage (src/) | 99.66% |
 | Coverage floor | 90% (line + branch) |
 | Gate result | PASS |
 

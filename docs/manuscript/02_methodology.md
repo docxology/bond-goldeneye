@@ -72,9 +72,9 @@ asymptotic peak depth at any fixed distance is
 ${{GE_RITTER_DEPTH_COEFF}}\,H$. (The rational factors inside the
 Ritter solution — $1/9g$, $2/3$ — are exact constants of that closed-form
 solution and cannot drift; the asymptotic depth coefficient is a named module
-constant and so is tokenized.) The facility inundation severity is the mean
-depth over its ground elevation, binned into a low/moderate/high/extreme risk
-rating.
+constant and so is tokenized.) The facility inundation severity is the
+asymptotic peak depth over its ground elevation, binned into a
+low/moderate/high/extreme risk rating.
 
 ## Orbital platform geometry (`src/goldeneye/orbital_mechanics.py`)
 

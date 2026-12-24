@@ -25,7 +25,7 @@ import yaml
 from goldeneye import breach_hydrograph, dam_security, emp_model, orbital_mechanics
 from goldeneye import coupling as coupling_module
 from goldeneye.kill_radius import VULNERABILITY_CLASSES
-from goldeneye.scenario import analyze_arkangel, load_scenario_config
+from goldeneye.scenario import DEFAULT_CONFIG_PATH, analyze_arkangel, load_scenario_config
 
 __all__ = [
     "DEFAULT_CONFIG_PATH",
@@ -36,9 +36,10 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+_FIGURE_PREFIX_RE = re.compile(r"\]\(output/figures/")
+_IMAGE_LINK_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 
 
 def _fmt(value: float, ndigits: int = 1) -> str:
@@ -288,8 +289,12 @@ def resolve_manuscript_tree(
     """Copy each manuscript section to ``output/manuscript/``, substituting tokens.
 
     Only ``NN_*.md`` section files are copied (not sidecars such as
-    ``README.md``). In strict mode any leftover ``{{TOKEN}}`` fails so the
-    manuscript can never render with raw braces.
+    ``README.md``). Figure links in the sources are repository-root-relative
+    (``output/figures/...``); they are rewritten to paths relative to the
+    resolved render root (``../figures/...``) so a PDF built from
+    ``output/manuscript/`` resolves every figure. In strict mode any leftover
+    ``{{TOKEN}}`` or image link that does not resolve from the render root fails,
+    so the manuscript can never render with raw braces or missing figures.
 
     Returns the output directory and the sorted list of resolved file names.
     """
@@ -300,10 +305,24 @@ def resolve_manuscript_tree(
         text = source.read_text(encoding="utf-8")
         for token, value in variables.items():
             text = text.replace("{{" + token + "}}", value)
+        text = _FIGURE_PREFIX_RE.sub("](../figures/", text)
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
             raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
+        if strict:
+            _check_image_links(text, output, source.name)
         output.mkdir(parents=True, exist_ok=True)
         (output / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)
     return output, resolved
+
+
+def _check_image_links(text: str, render_root: Path, source_name: str) -> None:
+    """Fail if any relative image link does not resolve from the render root."""
+    for target in _IMAGE_LINK_RE.findall(text):
+        if target.startswith(("http://", "https://", "/", "data:")):
+            continue
+        if not (render_root / target).resolve().is_file():
+            raise ValueError(
+                f"unresolved figure link in {source_name}: {target!r} does not exist relative to {render_root}"
+            )

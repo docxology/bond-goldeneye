@@ -76,6 +76,7 @@ they are documented in `architecture.md` and commented at the call site.
 | `tests/test_figures.py` | in-process rendering of all three concept figures to real PNGs |
 | `tests/test_scripts_smoke.py` | subprocess CLI smoke for every mission phase (exit codes + gitignored artifacts) |
 | `tests/test_reproducibility.py` | byte-identity of the covered regeneration set across two real runs, with the provenance-record exclusion and the wall-clock ban in the token generator |
+| `tests/test_vendor_provenance.py` | the vendored `bond-api`/`bond-utilities` copies match their recorded provenance (`scripts/vendor.py --check`) |
 
 ## Running
 

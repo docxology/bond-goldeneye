@@ -17,7 +17,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from goldeneye.scenario import ARKANGEL, analyze_arkangel
+from goldeneye.manuscript_variables import generate_variables
+from goldeneye.scenario import ARKANGEL, ArkangelScenario, analyze_arkangel, load_scenario_config
 
 LEDGER_PATH = Path(__file__).resolve().parents[1] / "data" / "claim_ledger.yaml"
 
@@ -34,8 +35,8 @@ def _resolve_module_attr(spec: str) -> float:
     return float(getattr(module, attr))
 
 
-def _resolve_analysis_path(spec: str) -> float:
-    analysis = analyze_arkangel(ARKANGEL)
+def _resolve_analysis_path(spec: str, scenario: ArkangelScenario | None = None) -> float:
+    analysis = analyze_arkangel(scenario if scenario is not None else load_scenario_config())
     value: object = analysis
     for segment in spec.split("."):
         if segment.lstrip("-").isdigit():
@@ -45,21 +46,22 @@ def _resolve_analysis_path(spec: str) -> float:
     return float(value)  # type: ignore[arg-type]
 
 
-def _resolve_binding(binding: str) -> float:
+def _resolve_binding(binding: str, scenario: ArkangelScenario | None = None) -> float:
     kind, _, spec = binding.partition(":")
     if kind == "module_attr":
         return _resolve_module_attr(spec)
     if kind == "analysis_path":
-        return _resolve_analysis_path(spec)
+        return _resolve_analysis_path(spec, scenario)
     raise ValueError(f"unknown binding kind {kind!r} in {binding!r}")
 
 
-def _mismatches(rows: object) -> list[tuple[str, float, float]]:
+def _mismatches(rows: object, scenario: ArkangelScenario | None = None) -> list[tuple[str, float, float]]:
     bad: list[tuple[str, float, float]] = []
     for claim in rows:  # type: ignore[union-attr]
         tol = _TOL.get(str(claim["source_tier"]), 1e-3)
         expected: float = float(claim["value"])
-        if expected != pytest.approx(result := _resolve_binding(str(claim["binding"])), rel=tol):
+        result = _resolve_binding(str(claim["binding"]), scenario)
+        if expected != pytest.approx(result, rel=tol):
             bad.append((str(claim["claim_id"]), expected, result))
     return bad
 
@@ -88,3 +90,37 @@ class TestClaimLedgerBound:
         e1 = by_id["emp-e1-reference-vm"]
         assert _resolve_binding(str(e1["binding"])) == 50000.0
         assert by_id["emp-nadir-field-arkangel"]["binding"].startswith("analysis_path:")
+
+
+class TestClaimLedgerTracksScenarioConfig:
+    """The ledger and the manuscript must read the same scenario config.
+
+    ``analysis_path`` bindings previously resolved against the hard-coded
+    ``ARKANGEL`` default while the manuscript resolved ``config.yaml`` — a
+    scenario edit would silently desync the evidence registry.
+    """
+
+    _OVERRIDE = "scenario:\n  weapon:\n    yield_kt: 1000.0\n"
+
+    def test_override_flows_to_ledger_and_manuscript(self, tmp_path: Path) -> None:
+        config = tmp_path / "config.yaml"
+        config.write_text(self._OVERRIDE, encoding="utf-8")
+        scenario = load_scenario_config(config)
+        variables = generate_variables(config_path=config)
+
+        ledger_value = _resolve_binding("analysis_path:emp.nadir_field_vm", scenario)
+        assert ledger_value == pytest.approx(float(variables["GE_NADIR_FIELD_VM"]), rel=2e-2)
+
+        # The override must move the value away from the canonical scenario.
+        # If the resolver silently reverted to ARKANGEL this assertion fails.
+        canonical = _resolve_binding("analysis_path:emp.nadir_field_vm", ARKANGEL)
+        assert ledger_value != pytest.approx(canonical)
+
+    def test_resolver_defaults_to_config_not_arkangel(self, tmp_path: Path) -> None:
+        # Swapping the module-level config is not possible without mocking;
+        # instead confirm the default resolver agrees with the shipped config
+        # overlay and with the manuscript token.
+        variables = generate_variables()
+        resolved = _resolve_binding("analysis_path:emp.nadir_field_vm")
+        assert resolved == pytest.approx(float(variables["GE_NADIR_FIELD_VM"]), rel=2e-2)
+        assert resolved == pytest.approx(_resolve_binding("analysis_path:emp.nadir_field_vm", ARKANGEL))

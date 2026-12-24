@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import sys
 from dataclasses import replace
@@ -23,6 +25,9 @@ from goldeneye.grid_resilience import (
 )
 from goldeneye.scenario import (
     ARKANGEL,
+    BUNDLED_CONFIG_PATH,
+    DEFAULT_CONFIG_PATH,
+    REPO_CONFIG_PATH,
     ArkangelScenario,
     CouplingParams,
     analyze_arkangel,
@@ -398,3 +403,43 @@ class TestCrossModuleConstants:
 
     def test_earth_radius_scale_consistent(self) -> None:
         assert emp_model_module.EARTH_RADIUS_KM * 1000.0 == pytest.approx(orbital_mechanics_module.EARTH_RADIUS_M)
+
+
+class TestPackagedScenarioConfig:
+    """An installed distribution must carry the scenario config.
+
+    ``MissionProvider.__init__`` calls ``load_scenario_config()`` whose default
+    used to be ``PACKAGE_ROOT/docs/manuscript/config.yaml`` — absent from a
+    wheel because setuptools only packages ``src/``. The bundled package-data
+    copy closes that packaging gap.
+    """
+
+    def test_bundled_config_is_byte_identical_to_repo_config(self) -> None:
+        assert BUNDLED_CONFIG_PATH.is_file()
+        assert REPO_CONFIG_PATH.is_file()
+        assert BUNDLED_CONFIG_PATH.read_bytes() == REPO_CONFIG_PATH.read_bytes()
+
+    def test_default_resolves_to_repo_config_in_checkout(self) -> None:
+        assert DEFAULT_CONFIG_PATH == REPO_CONFIG_PATH
+
+    def test_isolated_package_copy_loads_scenario_without_repo_docs(self, tmp_path: Path) -> None:
+        source_pkg = Path(__file__).resolve().parents[1] / "src" / "goldeneye"
+        site = tmp_path / "site"
+        shutil.copytree(source_pkg, site / "goldeneye")
+        probe = (
+            "from goldeneye.mission import MissionProvider\n"
+            "from goldeneye.scenario import DEFAULT_CONFIG_PATH, load_scenario_config\n"
+            "scenario = load_scenario_config()\n"
+            "provider = MissionProvider()\n"
+            "print(DEFAULT_CONFIG_PATH.name, scenario.weapon.yield_kt, provider.scenario.name)\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", probe],
+            cwd=str(tmp_path),
+            env={**os.environ, "PYTHONPATH": str(site)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stderr
+        assert "config.yaml 2000.0 arkangel" in proc.stdout
