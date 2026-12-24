@@ -28,6 +28,7 @@ improvement), so the report is byte-identical run to run.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections import deque
 from dataclasses import dataclass
@@ -223,7 +224,7 @@ def path_reliability(grid: PowerGrid, weapon: EmpWeapon, path: tuple[str, ...]) 
     reliability = 1.0
     for name in path:
         reliability *= node_survival_probability(grid, weapon, name)
-    for a, b in zip(path, path[1:]):
+    for a, b in itertools.pairwise(path):
         reliability *= max(line_survival_probability(grid, weapon, line.name) for line in lines_between(grid, a, b))
     return float(reliability)
 

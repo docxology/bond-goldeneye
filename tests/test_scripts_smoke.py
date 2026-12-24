@@ -7,9 +7,12 @@ project root (as documented). Exit codes and regenerable artifacts under
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
+
+from goldeneye.scenario import input_hash, load_scenario_config
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = PROJECT_ROOT / "scripts"
@@ -53,7 +56,10 @@ def test_execute_writes_artifacts() -> None:
     proc = _run("execute.py")
     assert proc.returncode == 0, proc.stderr
     assert (OUTPUT / "data" / "arkangel_outcome.json").is_file()
-    assert (OUTPUT / "data" / "arkangel_mission.json").is_file()
+    mission_path = OUTPUT / "data" / "arkangel_mission.json"
+    assert mission_path.is_file()
+    record = json.loads(mission_path.read_text(encoding="utf-8"))
+    assert record["provenance"]["input_hash"] == input_hash(load_scenario_config())
     assert "EXECUTION REPORT" in proc.stdout
 
 

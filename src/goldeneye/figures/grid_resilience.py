@@ -8,16 +8,16 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend, deterministic in any environment
 
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.cm import ScalarMappable  # noqa: E402
-from matplotlib.colors import Normalize  # noqa: E402
+import matplotlib.pyplot as plt
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import Normalize
 
-from goldeneye.emp_model import EmpWeapon  # noqa: E402
-from goldeneye.grid_resilience import (  # noqa: E402
+from goldeneye.emp_model import EmpWeapon
+from goldeneye.grid_resilience import (
     node_survival_probability,
     resilience_report,
 )
-from goldeneye.scenario import ARKANGEL, ArkangelScenario  # noqa: E402
+from goldeneye.scenario import ARKANGEL, ArkangelScenario
 
 __all__ = ["plot_grid_resilience"]
 

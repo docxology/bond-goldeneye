@@ -6,6 +6,7 @@ envelope's analytic limits, waveform normalization, and the component registry.
 
 from __future__ import annotations
 
+import itertools
 import math
 import subprocess
 import sys
@@ -20,8 +21,8 @@ from goldeneye.emp_model import (
     HEMP_COMPONENTS,
     REFERENCE_YIELD_KT,
     YIELD_SCALING_EXPONENT,
-    HempComponent,
     EmpWeapon,
+    HempComponent,
     component_amplitude_vm,
     effective_attenuation_length_km,
     energy_density_jm3,
@@ -91,7 +92,7 @@ class TestEnvelope:
     def test_field_monotone_decreasing_in_range(self) -> None:
         h, y = 300.0, 2000.0
         fields = [peak_e_field_vm(r, h, y) for r in (0.0, 100.0, 400.0, 900.0)]
-        assert all(a > b for a, b in zip(fields, fields[1:]))
+        assert all(a > b for a, b in itertools.pairwise(fields))
 
     def test_field_zero_beyond_horizon(self) -> None:
         assert peak_e_field_vm(ground_range_to_horizon_km(300.0) + 10.0, 300.0, 2000.0) == 0.0

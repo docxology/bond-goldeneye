@@ -13,21 +13,24 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-
 from bond_api.protocol import (
     Debrief,
     MissionBrief,
     MissionOutcome,
     MissionPlan,
-    MissionProvider as MissionProviderProtocol,
     Provenance,
     ReconReport,
     ReconRequest,
     run_mission,
 )
+from bond_api.protocol import (
+    MissionProvider as MissionProviderProtocol,
+)
 from bond_api.registry import GadgetRegistry
 from bond_api.serialization import from_json, to_json
+
 from goldeneye.mission import GADGETS, MissionProvider, _facility_reliability
+from goldeneye.scenario import input_hash, load_scenario_config
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -98,6 +101,34 @@ class TestProtocolConformance:
         first = provider.execute(plan).results
         second = provider.execute(plan).results
         assert first == second
+
+
+class TestScenarioConfigExecution:
+    """Execution must use the same docs/manuscript/config.yaml overlay as the manuscript."""
+
+    def test_default_provider_uses_manuscript_config(self) -> None:
+        provider = MissionProvider()
+        outcome = provider.execute(provider.plan(provider.brief()))
+        scenario = load_scenario_config()
+        assert outcome.results["emp"]["yield_kt"] == scenario.weapon.yield_kt
+        assert outcome.provenance.input_hash == input_hash(scenario)
+
+    def test_config_overlay_changes_outcome(self, tmp_path: Path) -> None:
+        config = tmp_path / "config.yaml"
+        config.write_text("scenario:\n  weapon:\n    yield_kt: 1000.0\n", encoding="utf-8")
+        scenario = load_scenario_config(config)
+        provider = MissionProvider(scenario=scenario)
+        outcome = provider.execute(provider.plan(provider.brief()))
+        assert outcome.results["emp"]["yield_kt"] == 1000.0
+        assert outcome.provenance.input_hash == input_hash(scenario)
+
+    def test_plan_reflects_scenario_config(self, tmp_path: Path) -> None:
+        config = tmp_path / "config.yaml"
+        config.write_text("scenario:\n  weapon:\n    yield_kt: 1000.0\n", encoding="utf-8")
+        provider = MissionProvider(scenario=load_scenario_config(config))
+        plan = provider.plan(provider.brief())
+        emp_step = next(step for step in plan.steps if step.name == "emp")
+        assert emp_step.params["yield_kt"] == 1000.0
 
 
 class TestGadgets:

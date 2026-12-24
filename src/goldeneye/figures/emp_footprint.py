@@ -8,18 +8,18 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend, deterministic in any environment
 
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from goldeneye.emp_model import EmpWeapon, peak_e_field_vm  # noqa: E402
-from goldeneye.kill_radius import (  # noqa: E402
+from goldeneye.emp_model import EmpWeapon, peak_e_field_vm
+from goldeneye.kill_radius import (
     VULNERABILITY_CLASSES,
     altitude_sweep,
     damage_probability_vs_field,
     kill_area_fraction,
     kill_radius_km,
 )
-from goldeneye.scenario import ARKANGEL, ArkangelScenario  # noqa: E402
+from goldeneye.scenario import ARKANGEL, ArkangelScenario
 
 __all__ = ["plot_emp_footprint"]
 

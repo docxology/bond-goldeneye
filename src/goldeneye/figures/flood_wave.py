@@ -8,14 +8,14 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend, deterministic in any environment
 
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from goldeneye.dam_security import (  # noqa: E402
+from goldeneye.dam_security import (
     flood_arrival_time_s,
     ritter_depth_m,
 )
-from goldeneye.scenario import ARKANGEL, ArkangelScenario  # noqa: E402
+from goldeneye.scenario import ARKANGEL, ArkangelScenario
 
 __all__ = ["plot_flood_wave"]
 

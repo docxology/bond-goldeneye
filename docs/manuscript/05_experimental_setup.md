@@ -2,7 +2,7 @@
 
 ## Scenario parameters
 
-All parameters are declared in `manuscript/config.yaml` and loaded by
+All parameters are declared in `docs/manuscript/config.yaml` and loaded by
 `src/goldeneye/scenario.py::load_scenario_config`. The canonical ARKANGEL
 mission uses:
 
@@ -26,7 +26,7 @@ enclosure, **{{GE_COUPLING_FREQUENCY_MHZ}}** MHz reference frequency,
 **{{GE_COUPLING_IMPEDANCE_OHM}}** Ohm load), the canonical
 **{{GE_GRID_NUM_NODES}}**-node regional grid, and the
 **{{GE_NUM_STATIONS}}** downstream stations are declared in
-`manuscript/config.yaml` (the `orbit` and `coupling` blocks) and
+`docs/manuscript/config.yaml` (the `orbit` and `coupling` blocks) and
 `src/goldeneye/scenario.py` (the grid and stations).
 
 The EMP envelope constants are fixed in `src/goldeneye/emp_model.py`: an
@@ -50,7 +50,7 @@ The package is tested under Python **{{PYTHON_VERSION}}** with NumPy
 **{{NUMPY_VERSION}}** and matplotlib; bond-api and bond-utilities are installed as
 local path dependencies. This environment snapshot belongs to manuscript
 revision **{{GE_MANUSCRIPT_DATE}}**, the date declared in
-`manuscript/config.yaml`. No token reads the wall clock at generation time, so
+`docs/manuscript/config.yaml`. No token reads the wall clock at generation time, so
 regenerating the manuscript in this environment rewrites the same bytes (see
 §Reproducibility).
 

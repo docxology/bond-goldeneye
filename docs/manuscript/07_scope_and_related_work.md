@@ -68,7 +68,7 @@ geometry by Froehlich (2008); the classical instantaneous dam-break solution
 originates with Ritter (1892) and is presented textually in Stoker's *Water
 Waves* (1957). The shielding-effectiveness formulation is Schelkunoff's (1943).
 The two graph algorithms are used in their original forms: shortest paths after
-Dijkstra (1959), applied here to `−log` survival weights, and edge-disjoint path
+Dijkstra (1959), applied here to `-log` survival weights, and edge-disjoint path
 counting by max flow after Edmonds and Karp (1972). Network-resilience reasoning
 additionally draws on the cascade-failure framing of Buldyrev et al. (2010). Defense-in-depth detection probability is the
 standard layered-reliability formula. The BOND protocol itself is specified in

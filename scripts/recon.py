@@ -13,11 +13,12 @@ from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
-sys.path.insert(0, str(_PROJECT_ROOT / "src"))  # noqa: E402
+sys.path.insert(0, str(_PROJECT_ROOT / "src"))
 
-from bond_api.protocol import ReconRequest  # noqa: E402
-from bond_utilities.reporting import banner, print_kv  # noqa: E402
-from goldeneye.mission import MissionProvider  # noqa: E402
+from bond_api.protocol import ReconRequest
+from bond_utilities.reporting import banner, print_kv
+
+from goldeneye.mission import MissionProvider
 
 _DEFAULT_GOAL = "assess the orbital EMP threat and the Arkangel dam-facility security"
 

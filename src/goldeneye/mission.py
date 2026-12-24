@@ -31,6 +31,7 @@ from bond_api.protocol import (
     Step,
 )
 from bond_api.registry import GadgetRegistry
+
 from goldeneye import (
     breach_hydrograph,
     coupling,
@@ -40,9 +41,9 @@ from goldeneye import (
     kill_radius,
     orbital_mechanics,
 )
-from goldeneye.scenario import ARKANGEL, analyze_arkangel, input_hash
+from goldeneye.scenario import ArkangelScenario, analyze_arkangel, input_hash, load_scenario_config
 
-__all__ = ["GADGETS", "MissionProvider", "PACKAGE_VERSION", "SEED"]
+__all__ = ["GADGETS", "PACKAGE_VERSION", "SEED", "MissionProvider"]
 
 PACKAGE_VERSION = "0.1.0"
 SEED = 0  # fully deterministic — no random draws anywhere in the analysis
@@ -84,11 +85,15 @@ class MissionProvider:
 
     film = "goldeneye"
 
+    def __init__(self, scenario: ArkangelScenario | None = None) -> None:
+        """Bind the mission to a scenario (default: ``docs/manuscript/config.yaml``)."""
+        self.scenario: ArkangelScenario = scenario if scenario is not None else load_scenario_config()
+
     def brief(self) -> MissionBrief:
         """Declare the ARKANGEL mission: five objectives over the deep core."""
         return MissionBrief(
             film=self.film,
-            codename="ARKANGEL",
+            codename=self.scenario.codename,
             objectives=(
                 "model the orbital EMP threat envelope and the orbital platform geometry",
                 "assess electronics kill radii by vulnerability class",
@@ -97,7 +102,7 @@ class MissionProvider:
                 "evaluate Arkangel dam-facility security and breach-flood hydrograph",
             ),
             assets=(
-                Asset(kind="scenario", name="arkangel", payload=ARKANGEL.name),
+                Asset(kind="scenario", name=self.scenario.name, payload=self.scenario.name),
                 Asset(
                     kind="model",
                     name="emp_envelope",
@@ -122,23 +127,23 @@ class MissionProvider:
                 Finding(
                     label="weapon",
                     detail=(
-                        f"yield {ARKANGEL.weapon.yield_kt:g} kt at "
-                        f"{ARKANGEL.weapon.burst_altitude_km:g} km burst altitude"
+                        f"yield {self.scenario.weapon.yield_kt:g} kt at "
+                        f"{self.scenario.weapon.burst_altitude_km:g} km burst altitude"
                     ),
                 ),
                 Finding(
                     label="platform",
                     detail=(
-                        f"orbital platform at {ARKANGEL.orbit.altitude_km:g} km; "
-                        f"target elevation {ARKANGEL.orbit.min_elevation_deg:g} deg minimum"
+                        f"orbital platform at {self.scenario.orbit.altitude_km:g} km; "
+                        f"target elevation {self.scenario.orbit.min_elevation_deg:g} deg minimum"
                     ),
                 ),
                 Finding(
                     label="infrastructure",
                     detail=(
-                        f"regional grid with {len(ARKANGEL.grid.nodes)} nodes and "
-                        f"{len(ARKANGEL.grid.lines)} lines; facility "
-                        f"{ARKANGEL.facility_distance_km:g} km downstream of the dam"
+                        f"regional grid with {len(self.scenario.grid.nodes)} nodes and "
+                        f"{len(self.scenario.grid.lines)} lines; facility "
+                        f"{self.scenario.facility_distance_km:g} km downstream of the dam"
                     ),
                 ),
                 Finding(label="method", detail="closed-form physics; deterministic analysis"),
@@ -150,27 +155,37 @@ class MissionProvider:
         _ = brief
         return MissionPlan(
             steps=(
-                Step(name="emp", action="model_threat_envelope", params={"yield_kt": ARKANGEL.weapon.yield_kt}),
+                Step(name="emp", action="model_threat_envelope", params={"yield_kt": self.scenario.weapon.yield_kt}),
                 Step(name="kill_radius", action="assess_vulnerability_classes", params={"count": 4}),
                 Step(
-                    name="orbit", action="assess_platform_geometry", params={"altitude_km": ARKANGEL.orbit.altitude_km}
+                    name="orbit",
+                    action="assess_platform_geometry",
+                    params={"altitude_km": self.scenario.orbit.altitude_km},
                 ),
                 Step(
                     name="coupling",
                     action="assess_coupling_shielding",
-                    params={"material": ARKANGEL.coupling.shield_material},
+                    params={"material": self.scenario.coupling.shield_material},
                 ),
-                Step(name="grid", action="assess_grid_resilience", params={"nodes": len(ARKANGEL.grid.nodes)}),
+                Step(name="grid", action="assess_grid_resilience", params={"nodes": len(self.scenario.grid.nodes)}),
                 Step(name="dam_security", action="evaluate_access_control", params={"layers": 4}),
-                Step(name="flood_risk", action="assess_breach_flood", params={"head_m": ARKANGEL.reservoir.head_m}),
-                Step(name="hydrograph", action="assess_breach_hydrograph", params={"stations": len(ARKANGEL.stations)}),
-                Step(name="synthesize", action="compile_report", params={"codename": "ARKANGEL"}),
+                Step(
+                    name="flood_risk",
+                    action="assess_breach_flood",
+                    params={"head_m": self.scenario.reservoir.head_m},
+                ),
+                Step(
+                    name="hydrograph",
+                    action="assess_breach_hydrograph",
+                    params={"stations": len(self.scenario.stations)},
+                ),
+                Step(name="synthesize", action="compile_report", params={"codename": self.scenario.codename}),
             )
         )
 
     def execute(self, plan: MissionPlan) -> MissionOutcome:
         """Run the full deterministic analysis and return a provenance-carrying outcome."""
-        analysis = analyze_arkangel(ARKANGEL)
+        analysis = analyze_arkangel(self.scenario)
         results = dict(analysis)
         results["steps_completed"] = len(plan.steps)
         results["outputs"] = tuple(step.name for step in plan.steps)
@@ -180,7 +195,7 @@ class MissionProvider:
             provenance=Provenance(
                 package_version=PACKAGE_VERSION,
                 seed=SEED,
-                input_hash=input_hash(ARKANGEL),
+                input_hash=input_hash(self.scenario),
                 wall_time_s=0.0,
             ),
         )
@@ -195,17 +210,28 @@ class MissionProvider:
         return Debrief(
             outcome=outcome,
             lessons=(
-                "unprotected microelectronics die over the whole visible footprint; "
-                "hardened (MIL-STD-188-125) and legacy-tube electronics largely survive",
-                f"the over-the-nadir field couples ~{coupling_r.get('induced_voltage_v', 0) / 1000:.0f} kV "
-                f"onto a {coupling_r.get('effective_height_m', 0):.1f} m effective antenna, but "
-                f"{coupling_r.get('se_db', 0):.0f} dB of shielding reduces the penetrated field to ~0",
-                f"the regional grid serves ~{grid.get('served_fraction', 0) * 100:.0f}% of critical load; "
-                f"the mission-critical facility survives with P={_facility_reliability(outcome):.2f}",
-                f"the breach hydrograph releases the {reservoir.get('volume_m3', 0) / 1e6:.0f} Mm^3 reservoir "
-                f"over ~{hydro.get('duration_min', 0):.0f} min at a mean of ~{hydro.get('mean_outflow_cms', 0):.0f} m^3/s",
-                f"defense-in-depth detection is P={access.get('detection_probability', 0):.3f} "
-                f"with a security score of {access.get('security_score', 0):.1f}",
+                (
+                    "unprotected microelectronics die over the whole visible footprint; "
+                    "hardened (MIL-STD-188-125) and legacy-tube electronics largely survive"
+                ),
+                (
+                    f"the over-the-nadir field couples ~{coupling_r.get('induced_voltage_v', 0) / 1000:.0f} kV "
+                    f"onto a {coupling_r.get('effective_height_m', 0):.1f} m effective antenna, but "
+                    f"{coupling_r.get('se_db', 0):.0f} dB of shielding reduces the penetrated field to ~0"
+                ),
+                (
+                    f"the regional grid serves ~{grid.get('served_fraction', 0) * 100:.0f}% of critical load; "
+                    f"the mission-critical facility survives with P={_facility_reliability(outcome):.2f}"
+                ),
+                (
+                    f"the breach hydrograph releases the {reservoir.get('volume_m3', 0) / 1e6:.0f} Mm^3 reservoir "
+                    f"over ~{hydro.get('duration_min', 0):.0f} min at a mean of "
+                    f"~{hydro.get('mean_outflow_cms', 0):.0f} m^3/s"
+                ),
+                (
+                    f"defense-in-depth detection is P={access.get('detection_probability', 0):.3f} "
+                    f"with a security score of {access.get('security_score', 0):.1f}"
+                ),
                 "deterministic closed-form models keep the analysis reproducible",
             ),
         )

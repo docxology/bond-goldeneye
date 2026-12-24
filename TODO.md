@@ -264,6 +264,11 @@ decision, to be taken after the false inheritance sentences are corrected:
 in the FYEO shape with their own row; `bond-the_man_with_the_golden_gun` stays
 with the guide lane. The in-suite numbers remain unavailable on this machine,
 not estimated.
+*Resolution 2026-12-23 (audit remediation):* `[tool.ruff]` now states
+`line-length = 120`, the remaining findings are fixed, and
+`[tool.ruff.format]` excludes `scripts/vendor.py` because its bytes are sealed
+by the vendor manifests' `checker_sha256`. Both ruff gates are green and are
+enforced by `.github/workflows/verify.yml` (issues #13, #14).
 
 **V7 — the lineage instruction could not print its stated output; fixed here.**
 The block below documented the audit with the pattern written as literal text

@@ -2,26 +2,34 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+import goldeneye.dam_security as dam_security_module
+import goldeneye.emp_model as emp_model_module
+import goldeneye.orbital_mechanics as orbital_mechanics_module
+from goldeneye.dam_security import Reservoir
+from goldeneye.emp_model import EmpWeapon, energy_density_jm3
+from goldeneye.grid_resilience import (
+    GridLine,
+    PowerGrid,
+    line_survival_probability,
+    most_reliable_path,
+    path_reliability,
+)
 from goldeneye.scenario import (
-    CouplingParams,
     ARKANGEL,
     ArkangelScenario,
+    CouplingParams,
     analyze_arkangel,
     input_hash,
     load_scenario_config,
     scenario_input_dict,
 )
-from goldeneye.emp_model import EmpWeapon, energy_density_jm3
-from goldeneye.dam_security import Reservoir
-import goldeneye.emp_model as emp_model_module
-import goldeneye.dam_security as dam_security_module
-import goldeneye.orbital_mechanics as orbital_mechanics_module
-import subprocess
-import sys
 
 
 class TestDefaults:
@@ -119,6 +127,36 @@ class TestHashing:
         assert len(d["access_layers"]) == 4
 
 
+class TestParallelCircuitScenario:
+    """A scenario-level grid with a parallel pair must exercise the redundancy path."""
+
+    def test_parallel_circuit_counts_and_keeps_best_line(self) -> None:
+        base = ARKANGEL.grid
+        parallel = PowerGrid(
+            base.nodes,
+            (*base.lines, GridLine("hydro_facility_parallel", "hydro_plant", "facility_sub", "unprotected")),
+            source=base.source,
+        )
+        scenario = replace(ARKANGEL, grid=parallel)
+
+        canonical = analyze_arkangel(ARKANGEL)["grid"]
+        variant = analyze_arkangel(scenario)["grid"]
+        base_row = next(row for row in canonical["per_load"] if row["load"] == "facility_sub")
+        row = next(row for row in variant["per_load"] if row["load"] == "facility_sub")
+
+        # The extra circuit adds one more edge-disjoint route.
+        assert row["disjoint_paths"] == base_row["disjoint_paths"] + 1
+
+        # The new circuit is fragile; the best-of-N rule must retain the
+        # hardened line's survival rather than being dragged down by it.
+        hardened = line_survival_probability(parallel, ARKANGEL.weapon, "hydro_facility")
+        fragile = line_survival_probability(parallel, ARKANGEL.weapon, "hydro_facility_parallel")
+        assert hardened > fragile
+        path, reliability = most_reliable_path(parallel, ARKANGEL.weapon, "hydro_plant", "facility_sub")
+        assert path_reliability(parallel, ARKANGEL.weapon, path) == pytest.approx(reliability)
+        assert reliability == pytest.approx(base_row["reliability"])
+
+
 class TestConfigLoading:
     def test_load_default_config(self) -> None:
         sc = load_scenario_config()
@@ -131,7 +169,7 @@ class TestConfigLoading:
     def test_load_non_mapping_raises(self, tmp_path: Path) -> None:
         cfg = tmp_path / "config.yaml"
         cfg.write_text("just a string\n", encoding="utf-8")
-        with pytest.raises(ValueError, match="top-level mapping"):
+        with pytest.raises(TypeError, match="top-level mapping"):
             load_scenario_config(cfg)
 
     def test_full_config_override(self, tmp_path: Path) -> None:
@@ -165,7 +203,7 @@ class TestConfigLoading:
     def test_scenario_bad_non_mapping(self, tmp_path: Path) -> None:
         cfg = tmp_path / "config.yaml"
         cfg.write_text("scenario: [1, 2]\n", encoding="utf-8")
-        with pytest.raises(ValueError, match="'scenario' section"):
+        with pytest.raises(TypeError, match="'scenario' section"):
             load_scenario_config(cfg)
 
 
@@ -285,7 +323,7 @@ class TestCouplingParamsGuards:
             "scenario:\n  access:\n    layers:\n      - not_a_mapping\n",
             encoding="utf-8",
         )
-        with pytest.raises(ValueError, match="each access layer must be a mapping"):
+        with pytest.raises(TypeError, match="each access layer must be a mapping"):
             load_scenario_config(config)
 
 

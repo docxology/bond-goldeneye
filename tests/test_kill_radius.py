@@ -21,7 +21,6 @@ from goldeneye.kill_radius import (
     lookup_class,
 )
 
-
 #: Canonical ARKANGEL weapon (2 Mt @ 300 km).
 WEAPON = EmpWeapon(yield_kt=2000.0, burst_altitude_km=300.0)
 

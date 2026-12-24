@@ -17,13 +17,14 @@ from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
-sys.path.insert(0, str(_PROJECT_ROOT / "src"))  # noqa: E402
+sys.path.insert(0, str(_PROJECT_ROOT / "src"))
 
-from bond_api.serialization import to_json  # noqa: E402
-from bond_utilities.mission_io import record_provenance_outcome  # noqa: E402
-from bond_utilities.reporting import banner, print_kv, print_table  # noqa: E402
-from goldeneye.mission import MissionProvider, SEED  # noqa: E402
-from goldeneye.scenario import ARKANGEL, scenario_input_dict  # noqa: E402
+from bond_api.serialization import to_json
+from bond_utilities.mission_io import record_provenance_outcome
+from bond_utilities.reporting import banner, print_kv, print_table
+
+from goldeneye.mission import SEED, MissionProvider
+from goldeneye.scenario import scenario_input_dict
 
 _DATA_DIR = _PROJECT_ROOT / "output" / "data"
 
@@ -43,10 +44,10 @@ def main() -> int:
         mission_id="arkangel",
         seed=SEED,
         version=outcome.provenance.package_version,
-        input_payload=scenario_input_dict(ARKANGEL),
+        input_payload=scenario_input_dict(provider.scenario),
         outcome=dict(outcome.results),
         path=_DATA_DIR / "arkangel_mission.json",
-        codename="ARKANGEL",
+        codename=provider.scenario.codename,
     )
 
     kill = outcome.results["kill_radius"]
@@ -54,7 +55,7 @@ def main() -> int:
     flood = outcome.results["flood"]
     access = outcome.results["access"]
 
-    print(banner("ARKANGEL — EXECUTION REPORT"))
+    print(banner(f"{provider.scenario.codename} — EXECUTION REPORT"))
     print_kv(
         [
             ("success", outcome.success),
