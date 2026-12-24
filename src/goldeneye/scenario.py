@@ -32,8 +32,8 @@ from typing import Any
 import yaml
 
 from goldeneye import breach_hydrograph, dam_security
-from goldeneye.breach_hydrograph import Station
 from goldeneye import coupling as coupling_module
+from goldeneye.breach_hydrograph import Station
 from goldeneye.dam_security import Reservoir, SecurityLayer
 from goldeneye.emp_model import (
     EmpWeapon,
@@ -41,7 +41,7 @@ from goldeneye.emp_model import (
     ground_range_to_horizon_km,
     peak_e_field_at_nadir_vm,
 )
-from goldeneye.grid_resilience import GridLine, GridNode, PowerGrid, resilience_report, node_field_vm
+from goldeneye.grid_resilience import GridLine, GridNode, PowerGrid, node_field_vm, resilience_report
 from goldeneye.kill_radius import (
     VULNERABILITY_CLASSES,
     kill_area_fraction,
@@ -254,7 +254,7 @@ def _scenario_from_config(data: dict[str, Any], base: ArkangelScenario = ARKANGE
     """Build a scenario from a ``docs/manuscript/config.yaml`` ``scenario`` block."""
     block = data.get("scenario", {})
     if not isinstance(block, dict):
-        raise ValueError("manuscript config 'scenario' section must be a mapping")
+        raise TypeError("manuscript config 'scenario' section must be a mapping")
 
     weapon_cfg = block.get("weapon", {})
     reservoir_cfg = block.get("reservoir", {})
@@ -278,7 +278,7 @@ def _scenario_from_config(data: dict[str, Any], base: ArkangelScenario = ARKANGE
         built: list[SecurityLayer] = []
         for entry in layer_list:
             if not isinstance(entry, dict):
-                raise ValueError("each access layer must be a mapping")
+                raise TypeError("each access layer must be a mapping")
             built.append(
                 SecurityLayer(
                     name=str(entry["name"]),
@@ -333,7 +333,7 @@ def load_scenario_config(config_path: str | Path | None = None) -> ArkangelScena
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
+        raise TypeError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
     return _scenario_from_config(data)
 
 

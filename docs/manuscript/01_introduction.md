@@ -38,7 +38,7 @@ The package is organised around a clean separation of concerns:
   manuscript-variable hydrator. Business logic never lives in a script.
 
 This design keeps the mathematical core testable in isolation (a per-module
-suite with no mocks, ≥90% line-and-branch coverage) while leaving the BOND
+suite with no mocks, $\ge$ 90% line-and-branch coverage) while leaving the BOND
 protocol integration as a thin, inspectable adapter — the pattern used by every
 film package in the suite.
 

@@ -155,7 +155,11 @@ uv run pytest tests/ --cov=src --cov-fail-under=90
 uv run ruff check src/ scripts/ tests/
 uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
+uv run python scripts/vendor.py --check
 ```
+
+CI runs these gates on every push and pull request
+(`.github/workflows/verify.yml`).
 
 Measured test count and coverage live in `docs/_generated/COUNTS.md` (generated
 from a real run) and are deliberately not quoted in this file, so it cannot go

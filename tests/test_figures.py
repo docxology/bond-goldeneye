@@ -9,11 +9,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from goldeneye.dam_security import Reservoir
+from goldeneye.emp_model import EmpWeapon
 from goldeneye.figures.emp_footprint import plot_emp_footprint
 from goldeneye.figures.flood_wave import plot_flood_wave
 from goldeneye.scenario import ARKANGEL, ArkangelScenario
-from goldeneye.emp_model import EmpWeapon
-from goldeneye.dam_security import Reservoir
 
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 

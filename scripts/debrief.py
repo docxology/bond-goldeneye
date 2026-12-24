@@ -13,11 +13,12 @@ from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
-sys.path.insert(0, str(_PROJECT_ROOT / "src"))  # noqa: E402
+sys.path.insert(0, str(_PROJECT_ROOT / "src"))
 
-from bond_api.serialization import from_json  # noqa: E402
-from bond_utilities.reporting import banner, print_kv  # noqa: E402
-from goldeneye.mission import MissionProvider  # noqa: E402
+from bond_api.serialization import from_json
+from bond_utilities.reporting import banner, print_kv
+
+from goldeneye.mission import MissionProvider
 
 _OUTCOME_PATH = _PROJECT_ROOT / "output" / "data" / "arkangel_outcome.json"
 

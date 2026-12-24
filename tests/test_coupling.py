@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import ClassVar
 
 import pytest
 
@@ -122,7 +123,7 @@ class TestReflectionLoss:
     #: materials. No specific table or page is cited here because none was
     #: consulted directly — the anchor is the well-known copper figure plus
     #: hand arithmetic in an independent formulation.
-    TEXTBOOK_DB = {
+    TEXTBOOK_DB: ClassVar[dict[tuple[str, float], float]] = {
         ("copper", 1.0e6): 108.0,
         ("copper", 1.0e8): 88.0,
         ("aluminum", 1.0e6): 106.0,
@@ -211,7 +212,7 @@ class TestMaterials:
         assert mu_r == pytest.approx(1.0)
 
     def test_steel_high_permeability(self) -> None:
-        rho, mu_r = lookup_material("steel")
+        _rho, mu_r = lookup_material("steel")
         assert mu_r == pytest.approx(200.0)
 
     def test_unknown_material_raises(self) -> None:

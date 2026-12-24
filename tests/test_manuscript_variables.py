@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -94,14 +95,14 @@ def test_load_manuscript_config_missing_file(tmp_path: Path) -> None:
 def test_load_manuscript_config_non_mapping(tmp_path: Path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text("just a string\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="top-level mapping"):
+    with pytest.raises(TypeError, match="top-level mapping"):
         load_manuscript_config(config)
 
 
 def test_generate_variables_paper_must_be_mapping(tmp_path: Path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text("paper: [1, 2]\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="'paper' section"):
+    with pytest.raises(TypeError, match="'paper' section"):
         generate_variables(config_path=config)
 
 
@@ -215,7 +216,7 @@ class TestModelConstantsAreTokenized:
     """
 
     #: token name -> (module constant, literal that must NOT appear in prose)
-    REGISTRY: dict[str, tuple[float, str]] = {
+    REGISTRY: ClassVar[dict[str, tuple[float, str]]] = {
         "GE_FROEHLICH_PEAK_COEFF": (dam_security.FROEHLICH_PEAK_COEFFICIENT, "0.607"),
         "GE_FROEHLICH_PEAK_VOL_EXP": (dam_security.FROEHLICH_PEAK_VOLUME_EXPONENT, "0.295"),
         "GE_FROEHLICH_PEAK_HEAD_EXP": (dam_security.FROEHLICH_PEAK_HEAD_EXPONENT, "1.24"),

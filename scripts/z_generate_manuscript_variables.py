@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Thin orchestrator: hydrate manuscript variables, figures, and the resolved tree.
 
-Reads ``manuscript/config.yaml`` and the deterministic ARKANGEL scenario, writes
+Reads ``docs/manuscript/config.yaml`` and the deterministic ARKANGEL scenario, writes
 ``output/data/manuscript_variables.json``, renders the EMP-footprint and
 flood-wave figures to ``output/figures/``, and substitutes ``{{TOKEN}}`` markers
 into ``output/manuscript/`` for downstream rendering.
@@ -23,12 +23,12 @@ from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
-sys.path.insert(0, str(_PROJECT_ROOT / "src"))  # noqa: E402
+sys.path.insert(0, str(_PROJECT_ROOT / "src"))
 
-from goldeneye.figures.emp_footprint import plot_emp_footprint  # noqa: E402
-from goldeneye.figures.flood_wave import plot_flood_wave  # noqa: E402
-from goldeneye.figures.grid_resilience import plot_grid_resilience  # noqa: E402
-from goldeneye.manuscript_variables import (  # noqa: E402
+from goldeneye.figures.emp_footprint import plot_emp_footprint
+from goldeneye.figures.flood_wave import plot_flood_wave
+from goldeneye.figures.grid_resilience import plot_grid_resilience
+from goldeneye.manuscript_variables import (
     generate_variables,
     resolve_manuscript_tree,
 )

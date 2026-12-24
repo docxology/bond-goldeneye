@@ -59,7 +59,7 @@ def _mismatches(rows: object) -> list[tuple[str, float, float]]:
     for claim in rows:  # type: ignore[union-attr]
         tol = _TOL.get(str(claim["source_tier"]), 1e-3)
         expected: float = float(claim["value"])
-        if not expected == pytest.approx(result := _resolve_binding(str(claim["binding"])), rel=tol):
+        if expected != pytest.approx(result := _resolve_binding(str(claim["binding"])), rel=tol):
             bad.append((str(claim["claim_id"]), expected, result))
     return bad
 

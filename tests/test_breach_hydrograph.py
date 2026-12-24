@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+
 import pytest
 
 from goldeneye.breach_hydrograph import (
@@ -83,7 +85,7 @@ class TestHydrograph:
     def test_triangular_conserves_volume(self) -> None:
         n = 200
         graph = triangular_hydrograph(V, Q_P, n)
-        area = sum(0.5 * (b[0] - a[0]) * (a[1] + b[1]) for a, b in zip(graph, graph[1:]))
+        area = sum(0.5 * (b[0] - a[0]) * (a[1] + b[1]) for a, b in itertools.pairwise(graph))
         assert area == pytest.approx(V, rel=0.02)
 
     def test_n_steps_guard(self) -> None:

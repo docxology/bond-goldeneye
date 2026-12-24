@@ -107,8 +107,8 @@ commented as such at the call site, and together they account for the
 - `orbital_mechanics._elevation_from_central_angle_deg` — the `sin(γ) ≤ 0`
   fallback is unreachable while `central_angle_deg` clamps γ to `[0, 180]`.
 - `grid_resilience.most_reliable_path` — the `while len(visited) <
-  len(order)` loop (`grid_resilience.py:257`) never falls through to its
-  re-test exit (`:281`): it always returns via the `break` once `current` is
+  len(order)` loop (`grid_resilience.py:258`) never falls through to its
+  re-test exit (`:282`): it always returns via the `break` once `current` is
   the target or unreachable, given the connected-source graph the report
   feeds it.
 

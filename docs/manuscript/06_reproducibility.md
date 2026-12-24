@@ -36,7 +36,7 @@ following artifacts byte for byte:
 
 No token in that set reads the wall clock; the dated token in
 `05_experimental_setup.md` is the committed `paper.date` from
-`manuscript/config.yaml`, not a generation time.
+`docs/manuscript/config.yaml`, not a generation time.
 `tests/test_reproducibility.py` regenerates the whole set twice in one test run
 and compares the bytes, so the claim fails loudly if a wall-clock value is ever
 reintroduced.

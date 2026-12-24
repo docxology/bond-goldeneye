@@ -97,5 +97,13 @@ ignore_missing_imports = true
 where = ["src"]
 
 [tool.ruff]
+# The suite house rule is 120 columns; state it explicitly so local runs and CI
+# measure the same configuration.
+line-length = 120
 # The vendored copies are byte-identical to upstream and must stay that way.
 extend-exclude = ["vendor"]
+
+[tool.ruff.format]
+# scripts/vendor.py is sealed by the vendor manifests' checker_sha256; its
+# bytes must not change, so it keeps ruff-default formatting.
+exclude = ["scripts/vendor.py"]

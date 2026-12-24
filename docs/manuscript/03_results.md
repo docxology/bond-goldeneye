@@ -8,8 +8,8 @@ output of the pure domain core.
 
 For the canonical weapon (**{{GE_YIELD_KT}}** kt at **{{GE_BURST_ALTITUDE_KM}}** km),
 the E1 peak field directly under the burst is **{{GE_NADIR_FIELD_VM}}** V/m,
-carrying a peak electromagnetic energy density (0.5·ε₀·E²) of
-**{{GE_NADIR_ENERGY_DENSITY}}** J/m³ at the moment of peak. The
+carrying a peak electromagnetic energy density ($0.5\cdot\varepsilon_0\cdot E^2$) of
+**{{GE_NADIR_ENERGY_DENSITY}}** J/m$^3$ at the moment of peak. The
 illuminated footprint is bounded by the geometric horizon at
 **{{GE_HORIZON_RANGE_KM}}** km radius, an area of **{{GE_HORIZON_AREA_KM2}}** km^2.
 Because the prompt-flux absorption is negligible along the vacuum path at this
@@ -88,7 +88,7 @@ over a **{{GE_ORBIT_CENTRAL_ANGLE_DEG}}**-degree central angle
 
 At the facility the envelope field reaches **{{GE_COUPLING_FACILITY_FIELD_VM}}**
 V/m. A **{{GE_COUPLING_EFFECTIVE_HEIGHT_M}}** m effective antenna couples
-**{{GE_COUPLING_INDUCED_V}}** V (≈**{{GE_COUPLING_CONDUCTED_A}}** A into a
+**{{GE_COUPLING_INDUCED_V}}** V ($\approx$**{{GE_COUPLING_CONDUCTED_A}}** A into a
 **{{GE_COUPLING_IMPEDANCE_OHM}}** Ohm load) — a kilovolt-class conducted threat.
 In contrast, the skin depth at the representative
 **{{GE_COUPLING_FREQUENCY_MHZ}}** MHz E1 frequency is only

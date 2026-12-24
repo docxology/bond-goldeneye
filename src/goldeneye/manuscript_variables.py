@@ -52,7 +52,7 @@ def _latex_scientific(value: float, ndigits: int = 6) -> str:
     ``3.986004418e14`` -> ``3.986004\\times 10^{14}``. Derived from the value,
     so a change to the module constant flows through to the manuscript.
     """
-    exponent = int(math.floor(math.log10(abs(float(value)))))
+    exponent = math.floor(math.log10(abs(float(value))))
     mantissa = float(value) / 10.0**exponent
     return f"{mantissa:.{ndigits}f}\\times 10^{{{exponent}}}"
 
@@ -65,7 +65,7 @@ def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, A
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
+        raise TypeError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
     return data
 
 
@@ -114,7 +114,7 @@ def generate_variables(
     config = load_manuscript_config(config_path)
     paper = config.get("paper", {})
     if not isinstance(paper, dict):
-        raise ValueError("manuscript config 'paper' section must be a mapping")
+        raise TypeError("manuscript config 'paper' section must be a mapping")
 
     scenario = load_scenario_config(config_path)
     analysis = analyze_arkangel(scenario)
