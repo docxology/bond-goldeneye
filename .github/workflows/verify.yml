@@ -11,10 +11,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -22,22 +22,22 @@ jobs:
         run: uv python install
 
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Pytest with coverage
-        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+        run: uv run --no-sync pytest tests/ --cov=src --cov-fail-under=90
 
       - name: Ruff check
-        run: uv run ruff check src/ scripts/ tests/
+        run: uv run --no-sync ruff check src/ scripts/ tests/
 
       - name: Ruff format
-        run: uv run ruff format --check src/ scripts/ tests/
+        run: uv run --no-sync ruff format --check src/ scripts/ tests/
 
       - name: Mypy
-        run: uv run mypy src/ scripts/
+        run: uv run --no-sync mypy src/ scripts/
 
       - name: Vendor provenance check
-        run: uv run python scripts/vendor.py --check
+        run: uv run --no-sync python scripts/vendor.py --check
 
       - name: Zero-mock audit
         run: |
