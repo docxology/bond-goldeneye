@@ -48,3 +48,11 @@ uv run pytest tests/ --cov=src --cov-fail-under=90
 uv run ruff check src/ scripts/ tests/ && uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 ```
+
+## Repository standard
+
+- [Documentation index](documentation-index.md) — index of standard and existing documents
+- [Repository standard](repository-standard.md) — the docxology public-repository standard
+- [Verification](verification.md) — reproducible commands and evidence
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md)
+

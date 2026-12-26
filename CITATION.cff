@@ -19,3 +19,4 @@ message: If you use this software, please cite it using the metadata from this f
 title: "GoldenEye: ARKANGEL — Special-Agent Mission Software"
 type: software
 version: 0.1.0
+repository-code: "https://github.com/docxology/bond-goldeneye"
