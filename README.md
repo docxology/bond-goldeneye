@@ -171,3 +171,7 @@ architecture, and `docs/agent_instructions.md` for the read-first behavioral
 rules. The canonical remote is
 `github.com/docxology/bond-goldeneye`; `STANDALONE.md` records how to install
 and verify this tree outside the suite working tree.
+
+## License and citation
+
+This package is released under the MIT license (see [LICENSE](LICENSE)); cite it using [CITATION.cff](CITATION.cff). Documentation lives under [docs/](docs/README.md), including the [documentation index](docs/documentation-index.md), [verification notes](docs/verification.md), and [API reference](docs/api/README.md).

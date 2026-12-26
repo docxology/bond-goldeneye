@@ -51,3 +51,9 @@ PDF from `output/manuscript/` with Pandoc:
 cd output/manuscript
 pandoc [0-9][0-9]_*.md -o ../arkangel.pdf
 ```
+
+## Repository-standard render path
+
+`docs/manuscript/config.yaml` lists the canonical ordered section `files` for the docxology public-repository standard. Validate and render an offline Markdown/HTML edition with `python scripts/render_manuscript.py --root . --validate-only` and `python scripts/render_manuscript.py --root . --formats md,html`; rendered output and `render_manifest.json` go to `output/manuscript/` and are regenerable.
+Sections contain `{{TOKEN}}` markers hydrated by `scripts/z_generate_manuscript_variables.py`; `config.yaml` lists the token-free hydrated sections under `docs/manuscript/resolved/` for the standard renderer. The repository template pipeline remains the source for PDF typesetting.
+
