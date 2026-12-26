@@ -1,3 +1,5 @@
+manuscript_dir: docs/manuscript
+
 # Example GoldenEye: ARKANGEL manuscript configuration (reference copy)
 
 # Copy to `config.yaml` and customise. The `paper` and `scenario` sections are
