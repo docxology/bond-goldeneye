@@ -1,3 +1,5 @@
+manuscript_dir: docs/manuscript
+
 # GoldenEye: ARKANGEL — Special-Agent Mission Software
 # BOND film package (GoldenEye, 1995; mission codename ARKANGEL).
 # This file is loaded by `src/goldeneye/scenario.py::load_scenario_config` and
@@ -18,11 +20,12 @@ authors:
     affiliation: "Active Inference Institute"
     corresponding: true
 
-# No DOI has been minted, so the publication block stays intentionally minimal;
-# nothing in the codebase renders from it today (see the bond suite guardrails).
+# No DOI has been minted; repository identity is declared even for the
+# unpublished edition (see the bond suite guardrails).
 publication:
-  github_repository: ""
-  repository_url: ""
+  release_status: "unreleased"
+  github_repository: "docxology/bond-goldeneye"
+  repository_url: "https://github.com/docxology/bond-goldeneye"
 
 keywords:
   - "orbital EMP"

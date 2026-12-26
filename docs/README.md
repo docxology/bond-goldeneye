@@ -51,6 +51,7 @@ uv run mypy src/ scripts/
 
 ## Repository standard
 
+- [API index](api/README.md) (with [agent notes](api/AGENTS.md)) — generated package reference and interfaces
 - [Documentation index](documentation-index.md) — index of standard and existing documents
 - [Repository standard](repository-standard.md) — the docxology public-repository standard
 - [Verification](verification.md) — reproducible commands and evidence
