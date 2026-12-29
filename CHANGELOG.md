@@ -6,6 +6,10 @@ All notable changes to `bond-goldeneye` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Include the documentation linked by the `bond-api` and `bond-utilities` READMEs in the vendor copies and their checks. Both new upstream pins preserve all previously copied files.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
